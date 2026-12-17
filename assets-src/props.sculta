@@ -1,0 +1,4 @@
+fridge = box(1.6, 0.9, 1.0, at=(0, 0, 0.5)) | bevel(all, 0.04, 1) | mat("fridgeBody", color=(0.85, 0.87, 0.90), roughness=0.5)
+fridgeTop = box(1.66, 0.96, 0.06, at=(0, 0, 1.0)) | bevel(all, 0.02, 1) | mat("fridgeTrim", color=(0.72, 0.75, 0.80), roughness=0.4)
+fridgeGlass = box(1.2, 0.5, 0.02, at=(0.1, 0, 0.55)) | mat("fridgeGlass", color=(0.55, 0.75, 0.88), roughness=0.15, metallic=0.2)
+icebox = union([fridge, fridgeTop, fridgeGlass])

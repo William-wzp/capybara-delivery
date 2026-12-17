@@ -1,0 +1,7 @@
+body = sphere(0.5, segs=16, rings=12) | scale(0.40, 0.34, 0.50) | move(0, 0, 0.56) | mat("fur", color=(0.74, 0.57, 0.40), roughness=0.85) | decimate(ratio=0.5)
+head = sphere(0.5, segs=16, rings=12) | scale(0.36, 0.34, 0.30) | move(0.20, 0, 0.95) | mat("fur2", color=(0.74, 0.57, 0.40), roughness=0.85) | decimate(ratio=0.5)
+snout = box(0.18, 0.22, 0.16, at=(0.42, 0, 0.86)) | bevel(all, 0.05, 2) | mat("snout", color=(0.58, 0.42, 0.28), roughness=0.9)
+ears = union([sphere(0.06, segs=10, rings=8, at=(-0.02, 0.13, 1.10)), sphere(0.06, segs=10, rings=8, at=(-0.02, -0.13, 1.10))]) | mat("ear", color=(0.60, 0.44, 0.30), roughness=0.9)
+eyes = union([sphere(0.035, segs=10, rings=8, at=(0.37, 0.115, 1.0)), sphere(0.035, segs=10, rings=8, at=(0.37, -0.115, 1.0))]) | mat("eye", color=(0.06, 0.05, 0.05), roughness=0.4)
+helmet = sphere(0.2, segs=18, rings=12) | scale(1, 1, 0.8) | move(0.2, 0, 1.06) | mat("helmet", color=(0.95, 0.72, 0.15), roughness=0.35) | decimate(ratio=0.5)
+capy = union([body, head, snout, ears, eyes, helmet])

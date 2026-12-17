@@ -1,0 +1,44 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>请打开 dist/index.html</title>
+<style>
+  :root { color-scheme: dark; }
+  * { box-sizing: border-box; }
+  body { margin: 0; min-height: 100vh; display: grid; place-items: center; padding: 24px;
+    background: radial-gradient(circle at 30% 20%, #232a35, #0e1014 70%); color: #f2eee4;
+    font-family: "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", system-ui, sans-serif; }
+  .card { width: min(560px, 100%); padding: 30px 30px 26px; border-radius: 18px;
+    background: rgba(26, 29, 36, .9); border: 1px solid rgba(255,255,255,.13);
+    box-shadow: 0 24px 60px rgba(0,0,0,.5); }
+  .tag { font-size: 12px; letter-spacing: 1px; color: #ff9d6b; font-weight: 700; }
+  h1 { margin: 8px 0 0; font-size: 21px; line-height: 1.5; }
+  p { margin: 14px 0 0; font-size: 13.5px; line-height: 1.9; color: #b8b2a4; }
+  .path { display: block; margin: 16px 0; padding: 14px 16px; border-radius: 10px;
+    background: #101318; border: 1px solid rgba(255,255,255,.1);
+    font: 13px/1.7 ui-monospace, "SF Mono", Menlo, monospace; color: #7ee6a8;
+    word-break: break-all; }
+  .why { margin-top: 18px; padding-top: 16px; border-top: 1px solid rgba(255,255,255,.1);
+    font-size: 12.5px; color: #8f8878; line-height: 1.85; }
+  code { padding: 1px 5px; border-radius: 4px; background: rgba(255,255,255,.1); color: #e8e2d0; font-size: 12px; }
+  .alt { margin-top: 14px; font-size: 12.5px; color: #8f8878; }
+</style>
+</head>
+<body>
+  <div class="card">
+    <div class="tag">路径提示</div>
+    <h1>这个文件不是游戏本体，<br />请打开 <code>dist/index.html</code></h1>
+    <p>要玩的水豚外卖在这个位置：</p>
+    <span class="path">stage0/dist/index.html</span>
+    <p style="margin-top:0">直接双击它就好，4.7 MB 单文件，不需要安装任何东西。</p>
+    <div class="why">
+      <b>为什么这个页面点不动：</b>这里的 <code>index.html</code> 只是开发用的骨架，
+      它引用 <code>/src/main.js</code>，必须由本地开发服务器提供才能运行。直接双击打开时，
+      浏览器无法加载那个路径，所以按钮没有脚本接管、点了没反应。<br />
+      想改代码的话，回到 <code>stage0</code> 目录跑 <code>npm run dev</code>，用 DevTools 调试。
+    </div>
+  </div>
+</body>
+</html>

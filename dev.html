@@ -1,0 +1,197 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+<title>水豚外卖 · 校园版</title>
+<style>
+  :root {
+    --ink: #f6f2e8;
+    --ink-dim: #b9b3a5;
+    --amber: #ffc85c;
+    --green: #57e08e;
+    --red: #ff6b5b;
+    --panel: rgba(20, 22, 28, 0.72);
+    --stroke: rgba(255, 255, 255, 0.14);
+  }
+  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+  html, body { margin: 0; height: 100%; overflow: hidden; background: #0e1014;
+    font-family: "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", system-ui, sans-serif;
+    color: var(--ink); user-select: none; }
+  #app { position: fixed; inset: 0; }
+  canvas { display: block; }
+
+  .hud { position: fixed; inset: 0; pointer-events: none; }
+  .panel { background: var(--panel); border: 1px solid var(--stroke); border-radius: 12px;
+    backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px); }
+
+  /* 左上：手机风订单卡 */
+  #order { position: absolute; top: 16px; left: 16px; width: 268px; padding: 14px 15px 13px; }
+  #order .shop { display: flex; align-items: center; gap: 8px; font-size: 12px; color: var(--ink-dim); }
+  #order .dot { width: 6px; height: 6px; border-radius: 50%; background: var(--green); box-shadow: 0 0 8px var(--green); }
+  #order .addr { margin-top: 7px; font-size: 19px; font-weight: 700; letter-spacing: .5px; }
+  #order .who { margin-top: 2px; font-size: 12px; color: var(--ink-dim); }
+  #order .row { display: flex; align-items: flex-end; justify-content: space-between; margin-top: 11px; }
+  #order .dist { font-size: 26px; font-weight: 700; font-variant-numeric: tabular-nums; line-height: 1; }
+  #order .dist small { font-size: 13px; font-weight: 500; margin-left: 2px; color: var(--ink-dim); }
+  #order .cargo { text-align: right; font-size: 12px; color: var(--ink-dim); line-height: 1.5; }
+  #order .cargo b { font-size: 17px; color: var(--ink); font-variant-numeric: tabular-nums; }
+  #order .bar { margin-top: 10px; height: 4px; border-radius: 3px; background: rgba(255,255,255,.13); overflow: hidden; }
+  #order .bar i { display: block; height: 100%; width: 0; background: linear-gradient(90deg, var(--green), var(--amber)); transition: width .15s linear; }
+
+  /* 顶部方向箭头 */
+  #arrow { position: absolute; top: 18px; left: 50%; transform: translateX(-50%); width: 58px; height: 58px;
+    display: flex; align-items: center; justify-content: center; }
+  #arrow svg { width: 34px; height: 34px; filter: drop-shadow(0 3px 8px rgba(0,0,0,.5)); }
+
+  /* 左下：速度 */
+  #speed { position: absolute; left: 16px; bottom: 16px; padding: 10px 14px; display: flex; align-items: baseline; gap: 6px; }
+  #speed b { font-size: 34px; font-weight: 700; font-variant-numeric: tabular-nums; line-height: 1; }
+  #speed span { font-size: 12px; color: var(--ink-dim); }
+
+  /* 右下：货物倾斜条 + 键位 */
+  #tilt { position: absolute; right: 16px; bottom: 16px; width: 220px; padding: 12px 14px; }
+  #tilt .head { display: flex; justify-content: space-between; font-size: 11px; color: var(--ink-dim); margin-bottom: 8px; }
+  #tilt .track { position: relative; height: 10px; border-radius: 6px; background: rgba(255,255,255,.12); overflow: hidden; }
+  #tilt .track i { position: absolute; inset: 0 auto 0 0; width: 0; border-radius: 6px;
+    background: linear-gradient(90deg, #57e08e, #ffd166 62%, #ff6b5b); transition: width .06s linear; }
+  #tilt .tips { margin-top: 10px; font-size: 11px; color: var(--ink-dim); line-height: 1.75; }
+  #tilt kbd { display: inline-block; min-width: 17px; padding: 1px 4px; margin: 0 1px; text-align: center;
+    border-radius: 4px; background: rgba(255,255,255,.14); border: 1px solid var(--stroke);
+    font: inherit; font-size: 10px; color: var(--ink); }
+  #tilt .warn { color: var(--red); }
+
+  /* 右上：分数 */
+  #score { position: absolute; top: 16px; right: 16px; padding: 11px 15px; text-align: right; }
+  #score b { font-size: 24px; font-weight: 700; font-variant-numeric: tabular-nums; }
+  #score span { display: block; font-size: 11px; color: var(--ink-dim); margin-top: 2px; }
+
+  /* 居中提示 */
+  #toast { position: absolute; top: 40%; left: 50%; transform: translate(-50%, -50%);
+    text-align: center; opacity: 0; transition: opacity .22s; }
+  #toast .big { font-size: 30px; font-weight: 800; letter-spacing: 1px; text-shadow: 0 4px 18px rgba(0,0,0,.55); }
+  #toast .sub { margin-top: 6px; font-size: 14px; color: #ffe6b0; text-shadow: 0 3px 12px rgba(0,0,0,.5); }
+  #toast.show { opacity: 1; }
+
+  /* 开场说明 */
+  #intro { position: fixed; inset: 0; display: flex; align-items: center; justify-content: center;
+    background: rgba(8, 10, 14, .82); backdrop-filter: blur(6px); z-index: 20; }
+  #intro .card { width: min(420px, 88vw); padding: 26px 26px 22px; border-radius: 18px;
+    background: linear-gradient(160deg, #23262f, #171a20); border: 1px solid var(--stroke); }
+  #intro h1 { margin: 0 0 4px; font-size: 22px; letter-spacing: .5px; }
+  #intro .tag { font-size: 12px; color: var(--amber); letter-spacing: 1px; }
+  #intro p { margin: 12px 0 0; font-size: 13px; line-height: 1.85; color: var(--ink-dim); }
+  #intro .keys { margin-top: 14px; font-size: 13px; line-height: 2; }
+  #intro .go { margin-top: 20px; width: 100%; padding: 13px; border: 0; border-radius: 11px; cursor: pointer;
+    background: linear-gradient(180deg, #ffd166, #ffb63d); color: #2a1e05; font-size: 15px; font-weight: 800;
+    font-family: inherit; letter-spacing: 1px; }
+  #intro .go:active { transform: translateY(1px); }
+
+  /* 阶段 0 调参台 */
+  #tuner {
+    position: fixed; right: 16px; top: 88px; width: 430px; padding: 14px 16px 14px;
+    display: none; z-index: 15;
+    max-height: calc(100vh - 108px); overflow-y: auto; overscroll-behavior: contain;
+  }
+  #tuner #sliders { display: grid; grid-template-columns: 1fr 1fr; gap: 2px 16px; }
+  #tuner::-webkit-scrollbar { width: 5px; }
+  #tuner::-webkit-scrollbar-thumb { background: rgba(255,255,255,.2); border-radius: 3px; }
+  #tuner::-webkit-scrollbar-track { background: transparent; }
+  #tuner h3 { margin: 0 0 9px; font-size: 12px; color: var(--amber); letter-spacing: 1px; font-weight: 700; }
+  #tuner label { display: block; font-size: 11px; color: var(--ink-dim); margin-top: 10px; }
+  #tuner label b { color: var(--ink); font-variant-numeric: tabular-nums; }
+  /* 自定义滑块：默认 accent-color 在深色面板里是白轨道白圆钮，太突兀 */
+  #tuner input[type=range] {
+    -webkit-appearance: none; appearance: none;
+    width: 100%; height: 22px; margin: 2px 0 0; background: transparent; cursor: pointer;
+  }
+  #tuner input[type=range]::-webkit-slider-runnable-track {
+    height: 5px; border-radius: 3px;
+    background: linear-gradient(90deg, var(--amber) 0%, var(--amber) var(--pct, 0%), rgba(255,255,255,.16) var(--pct, 0%));
+  }
+  #tuner input[type=range]::-webkit-slider-thumb {
+    -webkit-appearance: none; appearance: none;
+    width: 13px; height: 13px; margin-top: -4px; border-radius: 50%;
+    background: #1d2027; border: 2px solid var(--amber);
+    box-shadow: 0 0 0 3px rgba(255,200,92,.13), 0 2px 5px rgba(0,0,0,.5);
+    transition: box-shadow .15s, transform .12s;
+  }
+  #tuner input[type=range]:hover::-webkit-slider-thumb { box-shadow: 0 0 0 5px rgba(255,200,92,.2), 0 2px 6px rgba(0,0,0,.5); }
+  #tuner input[type=range]:active::-webkit-slider-thumb { transform: scale(1.14); }
+  #tuner input[type=range]::-moz-range-track { height: 5px; border-radius: 3px; background: rgba(255,255,255,.16); }
+  #tuner input[type=range]::-moz-range-progress { height: 5px; border-radius: 3px; background: var(--amber); }
+  #tuner input[type=range]::-moz-range-thumb {
+    width: 11px; height: 11px; border-radius: 50%; background: #1d2027;
+    border: 2px solid var(--amber); box-shadow: 0 0 0 3px rgba(255,200,92,.13);
+  }
+  #tuner label { margin-top: 11px; }
+  #tuner label:nth-child(-n+2) { margin-top: 4px; }
+  #tuner .note { margin-top: 11px; padding-top: 9px; border-top: 1px solid var(--stroke); font-size: 10px; color: #8b8578; line-height: 1.6; }
+  #tuner.open { display: block; }
+
+  #hint { position: absolute; bottom: 20px; left: 50%; transform: translateX(-50%); font-size: 11px;
+    color: rgba(255,255,255,.4); letter-spacing: .5px; }
+  /* 调参台打开时让开右下角，避免面板与倾斜条/速度表重叠 */
+  body:has(#tuner.open) #tilt,
+  body:has(#tuner.open) #speed { opacity: 0; pointer-events: none; }
+  #tilt, #speed { transition: opacity .18s; }
+  .hide { display: none !important; }
+</style>
+</head>
+<body>
+<div id="app"></div>
+
+<div class="hud">
+  <div id="order" class="panel">
+    <div class="shop"><i class="dot"></i><span>水豚外卖 · 第 <span id="orderNo">1</span> 单</span></div>
+    <div class="addr" id="addr">—</div>
+    <div class="who" id="who">—</div>
+    <div class="row">
+      <div class="dist"><span id="dist">0</span><small>米</small></div>
+      <div class="cargo">货箱 <b id="count">0</b>/<span id="total">0</span> 箱<br />已送达 <span id="delivered">0</span> 单</div>
+    </div>
+    <div class="bar"><i id="timebar"></i></div>
+  </div>
+
+  <div id="arrow"><svg viewBox="0 0 24 24" fill="none"><path d="M12 2.6 L20 20 L12 16.1 L4 20 Z" fill="#ffd166" stroke="#2a1e05" stroke-width="1.2" stroke-linejoin="round"/></svg></div>
+
+  <div id="speed" class="panel"><b id="kmh">0</b><span>km/h</span></div>
+
+  <div id="tilt" class="panel">
+    <div class="head"><span>货物倾斜</span><span id="tiltPct">0%</span></div>
+    <div class="track"><i id="tiltbar"></i></div>
+    <div class="tips">
+      <kbd>W</kbd><kbd>S</kbd> 油门/刹车 · <kbd>A</kbd><kbd>D</kbd> 转向 · 空格 手刹<br />
+      <kbd>R</kbd> 翻车重置 · <kbd>T</kbd> 调参台
+    </div>
+  </div>
+
+  <div id="score" class="panel"><b id="point">0</b><span>积分</span></div>
+  <div id="toast"><div class="big" id="toastBig"></div><div class="sub" id="toastSub"></div></div>
+  <div id="hint">水豚外卖 · 校园版</div>
+</div>
+
+<div id="tuner" class="panel">
+  <h3>调参台（T 开关）</h3>
+  <div id="sliders"></div>
+  <div class="note">调完就能感觉到差别。这些数值定下来之后，玩法才谈得上平衡。</div>
+</div>
+
+<div id="intro">
+  <div class="card">
+    <div class="tag">水豚外卖 · 校园版</div>
+    <h1>水豚外卖</h1>
+    <p>骑小电驴在校园里送外卖。接单 → 去小卖部限时找齐货 → 送到宿舍/教学楼。<br />后座那摞货会晃——<b style="color:#ffd166">开得越猛掉得越多</b>。</p>
+    <div class="keys">
+      <kbd>W</kbd> 加速 &nbsp; <kbd>S</kbd> 刹车/倒车<br />
+      <kbd>A</kbd> <kbd>D</kbd> 转向 &nbsp; <kbd>空格</kbd> 手刹漂移<br />
+      手机在右下角：接单 / 地图 / 音乐<br />
+      <kbd>T</kbd> 调参台 &nbsp; <kbd>R</kbd> 重置
+    </div>
+    <button class="go" id="startBtn">开始送外卖</button>
+  </div>
+</div>
+
+<script type="module" src="/src/main.js"></script>
+</body>
+</html>
