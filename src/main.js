@@ -257,7 +257,14 @@ async function boot() {
 
   let stopT = 0;
 
-  $('startBtn').addEventListener('click', () => {
+  // 引擎就绪：开场卡片上的按钮从「加载中…」变为可点击
+  const startBtn = $('startBtn');
+  startBtn.disabled = false;
+  startBtn.textContent = '开始送外卖';
+  const loadHint = document.getElementById('loadHint');
+  if (loadHint) loadHint.hidden = true;
+
+  startBtn.addEventListener('click', () => {
     $('intro').classList.add('hide');
     started = true;
     startNow = performance.now();
