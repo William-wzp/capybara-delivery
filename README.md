@@ -5,6 +5,7 @@
 3D 物理小游戏：手机接单，到小卖部限时取货，再把一车货稳稳送到校园各处。纯网页实现（Three.js + Rapier），打包成**单个 HTML 文件**，物理引擎已内联，不需要服务器，双击就能玩。
 
 **▶ [在线试玩：https://william-wzp.github.io/capybara-delivery/](https://william-wzp.github.io/capybara-delivery/)**（推荐 Chrome / Edge，桌面与触屏均可）
+[![License](https://img.shields.io/badge/License-MIT-E8A317?style=flat-square)](LICENSE)
 
 ![黄昏的老校区](preview-school.png)
 
@@ -69,6 +70,10 @@
 - **分层**：`sim.js` 负责物理与玩法，不依赖 Three.js，可以在 Node 里无界面运行；渲染、手机 UI、取货小游戏、结算各自独立成模块。
 - **物理四轮，视觉两轮**：Rapier 的射线悬挂至少要 4 个射线点才稳，但四个轮子画出来像购物车。物理照旧，渲染只画前后各一个，取对应悬挂长度的平均值。
 - **掉货可读**：货塔不用刚体堆叠。实测 3 到 8 个刚体堆叠时，转向、弹簧和碰撞会互相打架而发散；换成显式的倾斜角之后，难度曲线成了一行公式。
+
+## 版权与授权
+
+代码以 [MIT 协议](LICENSE) 开源（署名 `William-wzp`，见仓库根目录 `LICENSE`）。依赖的三方库各自沿用其原协议：Three.js（MIT）、Rapier（Apache-2.0）、Vite（MIT），前两者随构建内联在 `dist/index.html` 里。水豚骑手与小卖部冰柜为 Sculta 生成模型，随代码一并以本仓库协议提供。
 
 ## 开发
 
